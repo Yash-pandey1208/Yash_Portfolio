@@ -1,8 +1,8 @@
-# Yash Pandey — Portfolio & Engineering Showcase
+﻿# Yash Pandey — Portfolio & Engineering Showcase
 
 A personal portfolio web application built with **React**, **TypeScript**, and **Tailwind CSS**. Designed around an editorial 60-30-10 daylight visual rhythm, featuring high-contrast typography, interactive project deep-dives, verified certifications, and direct communication channels.
 
-🌐 **Live Application**: [https://yashpandey2211-a11y.github.io/Yash_Portfolio/](https://github.com/yashpandey2211-a11y/Yash_Portfolio)
+🌐 **Live Application**: [Live Portfolio](https://yash-pandey1208.github.io/Yash_Portfolio/)
 
 ---
 
@@ -38,7 +38,7 @@ Ensure you have [Node.js](https://nodejs.org/) (v18 or higher) and `npm` install
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/yashpandey2211-a11y/Yash_Portfolio.git
+   git clone https://github.com/Yash-pandey1208/Yash_Portfolio.git
    cd Yash_Portfolio
    ```
 
@@ -101,3 +101,5 @@ Ensure you have [Node.js](https://nodejs.org/) (v18 or higher) and `npm` install
 ## 📄 License
 
 This project is open source and available under the [MIT License](LICENSE).
+
+
