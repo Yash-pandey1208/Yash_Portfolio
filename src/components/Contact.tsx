@@ -168,7 +168,8 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText, onNotify }) => {
       const timeoutId = window.setTimeout(() => controller.abort(), 20000);
       let response: Response;
       try {
-        const contactApiBase = import.meta.env.VITE_CONTACT_API_URL?.trim().replace(/\\/$/, '');\n        response = await fetch(contactApiBase ? `${contactApiBase}/api/contact` : '/api/contact', {
+        const contactApiBase = import.meta.env.VITE_CONTACT_API_URL?.trim().replace(/\\/$/, '');
+        response = await fetch(contactApiBase ? `${contactApiBase}/api/contact` : '/api/contact', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
