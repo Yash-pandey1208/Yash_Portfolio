@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import {
@@ -27,59 +28,110 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
     message: '',
   });
 
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [submitStatus, setSubmitStatus] = useState<
+    'idle' | 'loading' | 'success' | 'error'
+  >('idle');
+
   const [errorMessage, setErrorMessage] = useState<string>('');
 
   const handleDirectSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
     setSubmitStatus('loading');
     setErrorMessage('');
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${PERSONAL_INFO.email}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.senderEmail,
-          _subject: formData.subject || `Inquiry from ${formData.name}`,
-          message: formData.message,
-          _template: 'table',
-          _captcha: 'false',
-        }),
-      });
+      const response = await fetch(
+        `https://formsubmit.co/ajax/${PERSONAL_INFO.email}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            name: formData.name.trim(),
+            email: formData.senderEmail.trim(),
+            _subject: formData.subject.trim(),
+            message: formData.message.trim(),
+            _template: 'table',
+            _captcha: 'false',
+          }),
+        }
+      );
 
-      const data = await response.json();
+      const responseText = await response.text();
 
-      if (response.ok && (data.success === 'true' || data.success === true || data.message)) {
+      let data: {
+        success?: string | boolean;
+        message?: string;
+      } = {};
+
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        throw new Error(
+          'The email service returned an unexpected response. Delivery could not be confirmed.'
+        );
+      }
+
+      if (
+        response.ok &&
+        (data.success === true || data.success === 'true')
+      ) {
         setSubmitStatus('success');
+
         setFormData({
           name: '',
           senderEmail: '',
           subject: 'AI/ML Opportunity / Collaboration Inquiry',
           message: '',
         });
-        onCopyText('Message sent directly to Yash!', 'Message Delivered');
+
+        onCopyText(
+          'Message accepted by the email service.',
+          'Submission Confirmed'
+        );
       } else {
-        throw new Error(data.message || 'Failed to deliver message.');
+        throw new Error(
+          data.message ||
+            'The email service did not confirm your submission. Please use Gmail instead.'
+        );
       }
     } catch (err: unknown) {
       console.error('Email submission error:', err);
+
       setSubmitStatus('error');
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : 'Could not send message automatically. Please use the direct Gmail or copy button below.'
-      );
+
+      if (err instanceof Error && err.name === 'AbortError') {
+        setErrorMessage(
+          'The email service timed out after 15 seconds. Delivery is unconfirmed. Your message may have been received, but we did not get a confirmation. Please check before retrying.'
+        );
+      } else if (err instanceof TypeError) {
+        setErrorMessage(
+          'A network or connection error occurred. Delivery could not be confirmed. Please check your connection or use Gmail.'
+        );
+      } else {
+        setErrorMessage(
+          err instanceof Error
+            ? err.message
+            : 'Something went wrong. Delivery could not be confirmed. Please use Gmail as an alternative.'
+        );
+      }
+    } finally {
+      clearTimeout(timeoutId);
     }
   };
 
   const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
     PERSONAL_INFO.email
-  )}&su=${encodeURIComponent(formData.subject || 'Opportunity Inquiry')}&body=${encodeURIComponent(
+  )}&su=${encodeURIComponent(
+    formData.subject || 'Opportunity Inquiry'
+  )}&body=${encodeURIComponent(
     `Hi Yash,\n\n${formData.message || 'I would like to discuss an opportunity with you.'}\n\nBest regards,\n${formData.name || ''}\n${formData.senderEmail || ''}`
   )}`;
 
@@ -90,7 +142,7 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
       className="py-16 md:py-24 bg-[#FAFAFA] border-b border-slate-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
         <div className="max-w-3xl mb-8 md:mb-12">
           <span
@@ -99,23 +151,32 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
           >
             Get In Touch
           </span>
+
           <h2
             id="contact-heading"
             className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug"
           >
             Connect &amp; Collaborate
           </h2>
-          <p id="contact-subheading" className="mt-2 text-slate-600 font-normal text-sm sm:text-base leading-relaxed">
-            Seeking opportunities to collaborate, learn, and contribute to AI/ML initiatives, internships, and technical projects.
+
+          <p
+            id="contact-subheading"
+            className="mt-2 text-slate-600 font-normal text-sm sm:text-base leading-relaxed"
+          >
+            Seeking opportunities to collaborate, learn, and contribute to
+            AI/ML initiatives, internships, and technical projects.
           </p>
         </div>
 
         {/* Two-Column Contact Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          
+
           {/* Left Column: Direct Communication Channels */}
           <div className="lg:col-span-5 space-y-4">
-            <h3 id="contact-direct-channels-title" className="text-xs font-semibold uppercase tracking-widest text-slate-500 px-1">
+            <h3
+              id="contact-direct-channels-title"
+              className="text-xs font-semibold uppercase tracking-widest text-slate-500 px-1"
+            >
               Direct Communication Channels
             </h3>
 
@@ -128,10 +189,12 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
                 <div className="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 shrink-0">
                   <Mail className="w-5 h-5 text-[#2563EB]" />
                 </div>
+
                 <div>
                   <span className="text-xs font-semibold text-slate-500 uppercase tracking-widest block">
                     Email Address
                   </span>
+
                   <a
                     id="contact-email-link"
                     href={PERSONAL_INFO.links.email}
@@ -153,9 +216,16 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
                   <Mail className="w-3.5 h-3.5" />
                   <span>Open in Gmail</span>
                 </a>
+
                 <button
                   id="contact-email-copy-btn"
-                  onClick={() => onCopyText(PERSONAL_INFO.email, 'Email address copied to clipboard!')}
+                  type="button"
+                  onClick={() =>
+                    onCopyText(
+                      PERSONAL_INFO.email,
+                      'Email address copied to clipboard!'
+                    )
+                  }
                   className="py-2 px-3 rounded-xl bg-white hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-200 transition-colors inline-flex items-center gap-1.5"
                   aria-label="Copy email address"
                 >
@@ -175,6 +245,7 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
               </span>
 
               <div className="grid grid-cols-1 gap-2.5">
+
                 {/* LinkedIn */}
                 <a
                   id="contact-link-linkedin"
@@ -187,11 +258,17 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
                     <div className="p-1.5 rounded-lg bg-blue-50 text-[#2563EB]">
                       <Linkedin className="w-4 h-4" />
                     </div>
+
                     <div>
-                      <h4 className="text-xs font-bold text-slate-900 tracking-tight leading-snug">LinkedIn Profile</h4>
-                      <p className="text-[11px] text-slate-500">linkedin.com/in/yash-pandey-577106381</p>
+                      <h4 className="text-xs font-bold text-slate-900 tracking-tight leading-snug">
+                        LinkedIn Profile
+                      </h4>
+                      <p className="text-[11px] text-slate-500">
+                        linkedin.com/in/yash-pandey-577106381
+                      </p>
                     </div>
                   </div>
+
                   <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-[#2563EB] transition-colors" />
                 </a>
 
@@ -207,11 +284,17 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
                     <div className="p-1.5 rounded-lg bg-slate-100 text-slate-900">
                       <Github className="w-4 h-4" />
                     </div>
+
                     <div>
-                      <h4 className="text-xs font-bold text-slate-900 tracking-tight leading-snug">GitHub Profile</h4>
-                      <p className="text-[11px] text-slate-500">github.com/yashpandey2211-a11y</p>
+                      <h4 className="text-xs font-bold text-slate-900 tracking-tight leading-snug">
+                        GitHub Profile
+                      </h4>
+                      <p className="text-[11px] text-slate-500">
+                        github.com/yashpandey2211-a11y
+                      </p>
                     </div>
                   </div>
+
                   <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-slate-900 transition-colors" />
                 </a>
 
@@ -227,16 +310,22 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
                     <div className="p-1.5 rounded-lg bg-amber-50 text-amber-600">
                       <Code2 className="w-4 h-4" />
                     </div>
+
                     <div>
-                      <h4 className="text-xs font-bold text-slate-900 tracking-tight leading-snug">LeetCode Profile</h4>
-                      <p className="text-[11px] text-slate-500">Problem Solving &amp; Algorithms</p>
+                      <h4 className="text-xs font-bold text-slate-900 tracking-tight leading-snug">
+                        LeetCode Profile
+                      </h4>
+                      <p className="text-[11px] text-slate-500">
+                        Problem Solving &amp; Algorithms
+                      </p>
                     </div>
                   </div>
+
                   <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-amber-600 transition-colors" />
                 </a>
+
               </div>
             </div>
-
           </div>
 
           {/* Right Column: Direct Message Composer */}
@@ -250,11 +339,21 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
                   <MessageSquare className="w-4 h-4 text-[#2563EB]" />
                   <span>Direct Message Form</span>
                 </div>
-                <h3 id="contact-form-title" className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-snug">
+
+                <h3
+                  id="contact-form-title"
+                  className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-snug"
+                >
                   Send a Direct Email to Yash
                 </h3>
+
                 <p className="text-xs text-slate-600 font-normal leading-relaxed">
-                  Submit below to dispatch an automated email directly to Yash&apos;s inbox (<span className="font-semibold text-slate-800">{PERSONAL_INFO.email}</span>).
+                  Submit below to dispatch an email directly to Yash&apos;s
+                  inbox (
+                  <span className="font-semibold text-slate-800">
+                    {PERSONAL_INFO.email}
+                  </span>
+                  ).
                 </p>
               </div>
 
@@ -265,15 +364,25 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
                 >
                   <div className="flex items-start gap-3">
                     <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
+
                     <div className="space-y-1">
                       <h4 className="text-base font-bold text-emerald-950">
-                        Message Successfully Sent!
+                        Submission Confirmed!
                       </h4>
+
                       <p className="text-xs sm:text-sm text-emerald-800 leading-relaxed font-normal">
-                        Your inquiry has been submitted directly to Yash&apos;s inbox at <span className="font-semibold">{PERSONAL_INFO.email}</span>. Yash will review and get back to you shortly.
+                        Your message was accepted by the email service and
+                        submitted for forwarding to Yash&apos;s inbox at{' '}
+                        <span className="font-semibold">
+                          {PERSONAL_INFO.email}
+                        </span>
+                        . This does not guarantee final inbox delivery.
                       </p>
+
                       <p className="text-[11px] text-emerald-700 bg-white/60 p-2 rounded-lg border border-emerald-200 mt-2">
-                        💡 <strong>Note for inbox delivery:</strong> FormSubmit forwards incoming messages immediately. If this is your first submission, ensure to check your inbox/spam folder for any verification confirmations.
+                        💡 If this is your first submission, FormSubmit may
+                        require recipient email activation. Check your inbox
+                        or spam folder for a verification email.
                       </p>
                     </div>
                   </div>
@@ -288,6 +397,7 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
                       <RefreshCw className="w-3.5 h-3.5" />
                       <span>Send Another Message</span>
                     </button>
+
                     <a
                       href={gmailComposeUrl}
                       target="_blank"
@@ -300,26 +410,46 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
                   </div>
                 </div>
               ) : (
-                <form id="contact-message-form" onSubmit={handleDirectSubmit} className="space-y-4">
+                <form
+                  id="contact-message-form"
+                  onSubmit={handleDirectSubmit}
+                  className="space-y-4"
+                >
                   {submitStatus === 'error' && (
                     <div
                       id="contact-form-error-banner"
+                      role="alert"
                       className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3 text-xs"
                     >
                       <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-                      <div className="space-y-1">
-                        <p className="font-semibold">{errorMessage}</p>
+
+                      <div className="space-y-2">
+                        <p className="font-semibold">
+                          Message submission could not be confirmed
+                        </p>
+
+                        <p className="leading-relaxed">
+                          {errorMessage}
+                        </p>
+
                         <p className="text-slate-600">
-                          You can also directly email Yash via{' '}
+                          You can prepare your message in{' '}
                           <a
                             href={gmailComposeUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="font-bold text-[#2563EB] underline"
                           >
-                            Gmail web composer
-                          </a>{' '}
-                          or copy <code className="font-mono bg-white px-1 py-0.5 rounded border">{PERSONAL_INFO.email}</code>.
+                            Gmail
+                          </a>
+                          . The draft will contain your details and message.
+                          It will not be sent until you click Send in Gmail.
+                        </p>
+
+                        <p className="text-slate-600">
+                          If the request timed out, check whether the
+                          original message arrived before submitting again
+                          to avoid duplicates.
                         </p>
                       </div>
                     </div>
@@ -333,13 +463,19 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
                       >
                         Your Name
                       </label>
+
                       <input
                         id="contact-input-name"
                         type="text"
                         required
                         placeholder="e.g. Alex Morgan"
                         value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            name: e.target.value,
+                          })
+                        }
                         disabled={submitStatus === 'loading'}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] focus:border-transparent transition-all disabled:opacity-60"
                       />
@@ -352,13 +488,19 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
                       >
                         Your Email
                       </label>
+
                       <input
                         id="contact-input-email"
                         type="email"
                         required
                         placeholder="alex@company.com"
                         value={formData.senderEmail}
-                        onChange={(e) => setFormData({ ...formData, senderEmail: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            senderEmail: e.target.value,
+                          })
+                        }
                         disabled={submitStatus === 'loading'}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] focus:border-transparent transition-all disabled:opacity-60"
                       />
@@ -372,12 +514,18 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
                     >
                       Subject
                     </label>
+
                     <input
                       id="contact-input-subject"
                       type="text"
                       required
                       value={formData.subject}
-                      onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          subject: e.target.value,
+                        })
+                      }
                       disabled={submitStatus === 'loading'}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] focus:border-transparent transition-all disabled:opacity-60"
                     />
@@ -390,19 +538,25 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
                     >
                       Message / Opportunity Details
                     </label>
+
                     <textarea
                       id="contact-input-message"
                       rows={4}
                       required
                       placeholder="Hello Yash, I reviewed your portfolio and would like to discuss an AI/ML opportunity..."
                       value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          message: e.target.value,
+                        })
+                      }
                       disabled={submitStatus === 'loading'}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] focus:border-transparent transition-all resize-y disabled:opacity-60"
                     />
                   </div>
 
-                  {/* 10% Accent CTA button with Loading State */}
+                  {/* Submit Button */}
                   <div className="space-y-2 pt-1">
                     <button
                       id="contact-submit-email-btn"
@@ -413,18 +567,28 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
                       {submitStatus === 'loading' ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Dispatching Message to Yash&apos;s Inbox...</span>
+                          <span>
+                            Submitting Message...
+                          </span>
                         </>
                       ) : (
                         <>
                           <Send className="w-4 h-4" />
-                          <span>Send Message Directly</span>
+                          <span>
+                            Send Message Directly
+                          </span>
                         </>
                       )}
                     </button>
 
                     <div className="flex items-center justify-between pt-2 text-xs text-slate-500">
-                      <span>Target: <strong className="text-slate-800">{PERSONAL_INFO.email}</strong></span>
+                      <span>
+                        Target:{' '}
+                        <strong className="text-slate-800">
+                          {PERSONAL_INFO.email}
+                        </strong>
+                      </span>
+
                       <a
                         href={gmailComposeUrl}
                         target="_blank"
@@ -440,9 +604,7 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText }) => {
               )}
             </div>
           </div>
-
         </div>
-
       </div>
     </section>
   );
