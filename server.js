@@ -38,7 +38,7 @@ app.post('/api/contact', async (req, res) => {
   const cleanEmail = typeof email === 'string' ? email.trim() : '';
   const cleanSubject = typeof subject === 'string' ? subject.trim() : '';
   const cleanMessage = typeof message === 'string' ? message.trim() : '';
-  const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/;
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   if (cleanName.length < 2 || cleanName.length > 100 ||
       !emailPattern.test(cleanEmail) || cleanEmail.length > 254 ||
@@ -59,7 +59,7 @@ app.post('/api/contact', async (req, res) => {
         to: [CONTACT_TO_EMAIL],
         reply_to: cleanEmail,
         subject: `Portfolio contact: ${cleanSubject}`,
-        text: `Name: ${cleanName}\\nEmail: ${cleanEmail}\\nSubject: ${cleanSubject}\\n\\nMessage:\\n${cleanMessage}`,
+        text: `Name: ${cleanName}\nEmail: ${cleanEmail}\nSubject: ${cleanSubject}\n\nMessage:\n${cleanMessage}`,
       }),
     });
 
