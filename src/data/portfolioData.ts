@@ -65,10 +65,7 @@ export const HERO_VISUAL = {
 const RECIPIENT_EMAIL = 'yashpandey2211@gmail.com';
 
 export const CONTACT_CONFIG = {
-  // FormSubmit AJAX endpoint for static GitHub Pages delivery.
-  // Recipient email must be verified once via FormSubmit's activation email link.
   recipientEmail: RECIPIENT_EMAIL,
-  formSubmitEndpoint: `https://formsubmit.co/ajax/${encodeURIComponent(RECIPIENT_EMAIL)}`,
   subjectOptions: [
     'AI/ML Opportunity or Internship',
     'Software Engineering Collaboration',
@@ -212,7 +209,7 @@ export const PROJECTS: Project[] = [
     ],
     technologies: ['JavaScript', 'HTML5 / CSS3', 'Express', 'Gemini API', 'pdfjs-dist', 'mammoth', 'tesseract.js', 'Docker'],
     githubUrl: 'https://github.com/Yash-pandey1208/Folio-Studio',
-    liveUrl: 'https://folio-studio-fcc9.onrender.com/',
+    liveUrl: 'https://folio-studio-1ax4.onrender.com',
     image: folioStudioImg,
     imageAlt: 'Matte charcoal resume and portfolio layout folios beneath a translucent grid sheet with brushed brass stylus',
   },
