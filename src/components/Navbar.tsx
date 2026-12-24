@@ -1,203 +1,177 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Menu, X } from 'lucide-react';
 import { PERSONAL_INFO } from '../data/portfolioData';
-import { Menu, X, Github, Linkedin, Mail } from 'lucide-react';
+
+const NAV_LINKS = [
+  { name: 'About', href: '#about', sectionId: 'about' },
+  { name: 'Skills', href: '#skills', sectionId: 'skills' },
+  { name: 'Projects', href: '#projects', sectionId: 'projects' },
+  { name: 'Certifications', href: '#certifications', sectionId: 'certifications' },
+  { name: 'Contact', href: '#contact', sectionId: 'contact' },
+];
 
 export const Navbar: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('hero');
+  const [activeSection, setActiveSection] = useState('');
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 16);
+      setIsScrolled(window.scrollY > 24);
 
-      const sections = ['hero', 'about', 'skills', 'projects', 'certifications', 'contact'];
-      const scrollPos = window.scrollY + 120;
+      const scrollPos = window.scrollY + 140;
+      let current = '';
 
-      for (const sectionId of sections) {
-        const el = document.getElementById(sectionId);
+      for (const link of NAV_LINKS) {
+        const el = document.getElementById(link.sectionId);
         if (el) {
           const top = el.offsetTop;
           const height = el.offsetHeight;
           if (scrollPos >= top && scrollPos < top + height) {
-            setActiveSection(sectionId);
+            current = link.sectionId;
             break;
           }
         }
       }
+
+      setActiveSection(current);
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navLinks = [
-    { name: 'About', href: '#about', id: 'nav-link-about' },
-    { name: 'Skills', href: '#skills', id: 'nav-link-skills' },
-    { name: 'Projects', href: '#projects', id: 'nav-link-projects' },
-    { name: 'Certifications', href: 'https://www.credly.com/badges/e6ed7c18-f09a-4f1a-933f-09912db79c4f/public_url', id: 'nav-link-certifications' },
-    { name: 'Contact', href: '#contact', id: 'nav-link-contact' },
-  ];
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   return (
     <header
       id="main-navbar"
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-200 ${
+      className={`fixed top-0 left-0 right-0 z-40 transition-colors duration-200 ${
         isScrolled
-          ? 'bg-white/95 backdrop-blur-md shadow-xs border-b border-slate-200 py-3'
-          : 'bg-[#FAFAFA]/90 backdrop-blur-xs border-b border-transparent py-4'
+          ? 'bg-[#0B0D11]/92 backdrop-blur-md border-b border-white/[0.08]'
+          : 'bg-[#0B0D11]/70 backdrop-blur-sm border-b border-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        {/* Brand Logo - Top Left Anchor */}
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+        {/* Zone 1: Single-line display wordmark */}
         <a
           id="navbar-brand-logo"
           href="#hero"
-          className="group flex items-center gap-3 text-slate-900 font-semibold focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] rounded-lg p-1"
+          className="font-display text-lg font-bold tracking-tight text-[#F3F5F8] hover:text-[#E5A93B] transition-colors whitespace-nowrap shrink-0"
         >
-          <span
-            id="navbar-monogram-badge"
-            className="w-10 h-10 rounded-xl bg-[#2563EB] text-white flex items-center justify-center font-bold text-base tracking-tight shadow-xs group-hover:bg-blue-700 transition-colors"
-          >
-            YP
-          </span>
-          <div className="flex flex-col">
-            <span id="navbar-brand-name" className="text-base font-bold text-slate-900 tracking-tight leading-snug group-hover:text-[#2563EB] transition-colors">
-              {PERSONAL_INFO.name}
-            </span>
-            <span id="navbar-brand-tag" className="text-xs font-semibold uppercase tracking-widest text-slate-500">
-              CS & AIML
-            </span>
-          </div>
+          {PERSONAL_INFO.name}
         </a>
 
-        {/* Desktop Navigation Links */}
-        <nav id="desktop-nav-menu" className="hidden md:flex items-center gap-2 bg-[#F1F5F9] p-1.5 rounded-full border border-slate-200">
-          {navLinks.map((link) => {
-            const isActive = activeSection === link.href.substring(1);
+        {/* Zone 2: Clean single-line typography navigation */}
+        <nav
+          id="desktop-nav-menu"
+          aria-label="Primary Navigation"
+          className="hidden md:flex items-center gap-7"
+        >
+          {NAV_LINKS.map((link) => {
+            const isActive = activeSection === link.sectionId;
             return (
               <a
-                key={link.id}
-                id={link.id}
+                key={link.sectionId}
+                id={`nav-link-${link.sectionId}`}
                 href={link.href}
-                className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-150 ${
+                className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'bg-white text-[#2563EB] font-semibold shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                    ? 'text-[#F3F5F8]'
+                    : 'text-[#8893A5] hover:text-[#F3F5F8]'
                 }`}
               >
                 {link.name}
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-underline"
+                    transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-[#E5A93B]"
+                  />
+                )}
               </a>
             );
           })}
         </nav>
 
-        {/* Desktop Right Action Buttons */}
-        <div id="desktop-nav-actions" className="hidden md:flex items-center gap-3">
-          <a
-            id="nav-social-github"
-            href="https://github.com/Yash-pandey1208"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub Profile"
-            className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-[#F1F5F9] transition-colors border border-slate-200"
-          >
-            <Github className="w-4 h-4" />
-          </a>
-          <a
-            id="nav-social-linkedin"
-            href="https://www.linkedin.com/in/yash-pandey-577106381/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn Profile"
-            className="p-2 rounded-lg text-slate-600 hover:text-[#2563EB] hover:bg-[#F1F5F9] transition-colors border border-slate-200"
-          >
-            <Linkedin className="w-4 h-4" />
-          </a>
+        {/* Zone 3: Single primary action on desktop, menu toggle on mobile */}
+        <div className="flex items-center shrink-0">
           <a
             id="nav-cta-contact-btn"
             href="#contact"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-medium text-sm transition-all duration-150 shadow-xs hover:shadow-md active:scale-98"
+            className="hidden md:inline-flex items-center justify-center px-4 py-2 rounded-md bg-[#E5A93B] hover:bg-[#F0BA52] text-[#0B0D11] text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
           >
-            <Mail className="w-4 h-4" />
-            <span>Get in Touch</span>
+            Get in Touch
           </a>
-        </div>
 
-        {/* Mobile Hamburger Toggle */}
-        <div className="flex md:hidden items-center gap-2">
-          <a
-            id="mobile-nav-cta-quick"
-            href="#contact"
-            className="px-3 py-1.5 rounded-lg bg-[#2563EB] text-white text-xs font-semibold"
-          >
-            Contact
-          </a>
           <button
             id="mobile-menu-toggle-btn"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle navigation menu"
-            className="p-2 rounded-xl bg-[#F1F5F9] text-slate-800 hover:bg-slate-200 transition-colors border border-slate-200"
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md text-[#F3F5F8] hover:bg-white/[0.06] border border-white/[0.08] transition-colors"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div
-          id="mobile-nav-drawer"
-          className="md:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-6 shadow-xl animate-in slide-in-from-top-2 duration-150"
-        >
-          <div className="flex flex-col space-y-1">
-            {navLinks.map((link) => (
+      {/* Responsive Mobile Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.nav
+            id="mobile-nav-drawer"
+            aria-label="Mobile Navigation"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="md:hidden bg-[#0F1218] border-b border-white/[0.08] px-5 pt-3 pb-6"
+          >
+            <div className="flex flex-col divide-y divide-white/[0.06]">
+              {NAV_LINKS.map((link) => {
+                const isActive = activeSection === link.sectionId;
+                return (
+                  <a
+                    key={`mobile-${link.sectionId}`}
+                    id={`mobile-nav-link-${link.sectionId}`}
+                    href={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`py-3.5 text-base font-medium transition-colors flex items-center justify-between ${
+                      isActive
+                        ? 'text-[#E5A93B]'
+                        : 'text-[#B4BCC8] hover:text-[#F3F5F8]'
+                    }`}
+                  >
+                    <span>{link.name}</span>
+                  </a>
+                );
+              })}
+            </div>
+            <div className="pt-5">
               <a
-                key={`mobile-${link.id}`}
-                id={`mobile-${link.id}`}
-                href={link.href}
+                href="#contact"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-3 rounded-xl text-base font-medium text-slate-800 hover:bg-[#F1F5F9] hover:text-[#2563EB] transition-colors"
+                className="w-full inline-flex items-center justify-center py-3 px-4 rounded-md bg-[#E5A93B] hover:bg-[#F0BA52] text-[#0B0D11] text-sm font-semibold transition-colors"
               >
-                {link.name}
-              </a>
-            ))}
-          </div>
-
-          <div className="mt-4 pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <a
-                id="mobile-drawer-github"
-                href="https://github.com/Yash-pandey1208"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-xl bg-[#F1F5F9] text-slate-800 hover:text-slate-900 border border-slate-200"
-                aria-label="GitHub"
-              >
-                <Github className="w-5 h-5" />
-              </a>
-              <a
-                id="mobile-drawer-linkedin"
-                href="https://www.linkedin.com/in/yash-pandey-577106381/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-xl bg-[#F1F5F9] text-slate-800 hover:text-[#2563EB] border border-slate-200"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="w-5 h-5" />
+                Get in Touch
               </a>
             </div>
-            <a
-              id="mobile-drawer-email"
-              href={PERSONAL_INFO.links.email}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#2563EB] text-white font-medium text-sm hover:bg-blue-700"
-            >
-              <span>Email Yash</span>
-            </a>
-          </div>
-        </div>
-      )}
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 };
-

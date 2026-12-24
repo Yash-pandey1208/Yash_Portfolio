@@ -1,172 +1,239 @@
-import React, { useState } from 'react';
-import { PROJECTS, Project } from '../data/portfolioData';
-import {
-  Github,
-  ExternalLink,
-  Eye,
-  CheckCircle2,
-  FileCode2,
-} from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { ArrowUpRight, Github } from 'lucide-react';
+import { PROJECTS, Project, ProjectCategory } from '../data/portfolioData';
+import { ProjectVisual } from './ProjectVisual';
 
 interface ProjectsProps {
   onSelectProject: (project: Project) => void;
 }
 
-export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
-  const [filter, setFilter] = useState<'All' | 'AI/ML' | 'Full-Stack' | 'Database Architecture'>('All');
+type FilterOption = 'All' | ProjectCategory;
 
-  const filteredProjects =
-    filter === 'All'
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.category === filter);
+const FILTER_OPTIONS: FilterOption[] = [
+  'All',
+  'Full-Stack',
+  'Cybersecurity',
+  'AI/ML',
+];
+
+export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
+  const [filter, setFilter] = useState<FilterOption>('All');
+
+  const counts = useMemo(() => {
+    const map: Record<FilterOption, number> = {
+      All: PROJECTS.length,
+      'Full-Stack': 0,
+      Cybersecurity: 0,
+      'AI/ML': 0,
+    };
+    for (const p of PROJECTS) {
+      map[p.category] += 1;
+      if (p.secondaryCategories) {
+        for (const sec of p.secondaryCategories) {
+          if (sec !== p.category) {
+            map[sec] += 1;
+          }
+        }
+      }
+    }
+    return map;
+  }, []);
+
+  const filteredProjects = useMemo(() => {
+    if (filter === 'All') return PROJECTS;
+    return PROJECTS.filter(
+      (p) =>
+        p.category === filter ||
+        (p.secondaryCategories && p.secondaryCategories.includes(filter))
+    );
+  }, [filter]);
 
   return (
     <section
       id="projects"
-      aria-label="Featured Projects Section"
-      className="py-16 md:py-24 bg-[#FAFAFA] border-b border-slate-200"
+      aria-label="Projects"
+      className="py-20 md:py-28 bg-[#0F1218] border-b border-white/[0.08]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header - Slate Neutral Heading (Not Accent Blue) */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-12 gap-6">
-          <div>
-            <span
-              id="projects-section-badge"
-              className="inline-block px-3 py-1 rounded-md bg-[#F1F5F9] text-slate-600 text-xs font-semibold uppercase tracking-widest mb-2 border border-slate-200"
-            >
-              Engineering Portfolio
-            </span>
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+        {/* Section Header & Filters */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12 md:mb-14">
+          <div className="max-w-2xl space-y-3">
+            <p className="font-mono text-xs text-[#E5A93B] tracking-wide">
+              Current Work
+            </p>
             <h2
               id="projects-heading"
-              className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug"
+              className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#F3F5F8] tracking-[-0.02em] leading-[1.12]"
             >
-              Featured Projects
+              Projects
             </h2>
-            <p id="projects-subheading" className="mt-2 text-slate-600 font-normal text-sm sm:text-base leading-relaxed max-w-xl">
-              Practical implementations across machine learning, full-stack systems, and database engineering.
+            <p className="text-base text-[#9AA4B4] leading-relaxed">
+              Deployed applications across data analytics, cybersecurity explainability, and AI-assisted portfolio generation.
             </p>
           </div>
 
-          {/* Category Filters (10% Accent #2563EB for Active State) */}
-          <div id="projects-filter-bar" className="flex flex-wrap items-center gap-2 bg-[#F1F5F9] p-1.5 rounded-xl border border-slate-200 self-start md:self-auto">
-            {(['All', 'AI/ML', 'Full-Stack', 'Database Architecture'] as const).map((cat) => (
-              <button
-                key={cat}
-                id={`projects-filter-${cat.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
-                onClick={() => setFilter(cat)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 ${
-                  filter === cat
-                    ? 'bg-[#2563EB] text-white shadow-xs'
-                    : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/60'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+          <div
+            id="projects-filter-bar"
+            role="tablist"
+            aria-label="Filter projects by category"
+            className="flex flex-wrap items-center gap-1 p-1 bg-[#141821] border border-white/[0.08] rounded-lg self-start lg:self-auto"
+          >
+            {FILTER_OPTIONS.map((cat) => {
+              const isActive = filter === cat;
+              return (
+                <button
+                  key={cat}
+                  id={`projects-filter-${cat.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                  role="tab"
+                  aria-selected={isActive}
+                  type="button"
+                  onClick={() => setFilter(cat)}
+                  className={`relative px-3.5 py-2 rounded-md text-xs sm:text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                    isActive
+                      ? 'text-[#0B0D11]'
+                      : 'text-[#9AA4B4] hover:text-[#F3F5F8]'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="projects-filter-pill"
+                      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute inset-0 rounded-md bg-[#E5A93B]"
+                    />
+                  )}
+                  <span className="relative z-10">{cat}</span>
+                  <span
+                    className={`relative z-10 font-mono text-[11px] tabular-nums ${
+                      isActive ? 'text-[#0B0D11]/75' : 'text-[#8893A5]'
+                    }`}
+                  >
+                    {counts[cat]}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Projects Grid - 30% Secondary #F1F5F9, Uniform 24px Padding (p-6), 16-24px gap */}
-        <div id="projects-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-          {filteredProjects.map((project, idx) => (
-            <article
-              key={project.id}
-              id={`project-card-${project.id}`}
-              className="bg-[#F1F5F9] rounded-2xl p-6 border border-slate-200 flex flex-col justify-between shadow-xs"
-            >
-              <div>
-                {/* Top Badge Row */}
-                <div className="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-200">
-                  <span className="px-2.5 py-1 rounded-md bg-white text-slate-700 text-xs font-semibold uppercase tracking-widest border border-slate-200">
-                    {project.category}
-                  </span>
-                  <span className="text-xs font-semibold text-slate-500">
-                    0{idx + 1}
-                  </span>
-                </div>
-
-                {/* Project Title & Subtitle */}
-                <h3
-                  id={`project-title-${project.id}`}
-                  className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-snug"
-                >
-                  {project.title}
-                </h3>
-                <p className="text-xs font-medium text-slate-500 mt-1 mb-4">
-                  {project.subtitle}
-                </p>
-
-                {/* Description */}
-                <p
-                  id={`project-desc-${project.id}`}
-                  className="text-slate-600 font-normal text-xs sm:text-sm leading-relaxed mb-4"
-                >
-                  {project.description}
-                </p>
-
-                {/* Key Points Bullet List */}
-                <div className="space-y-2 mb-6">
-                  {project.detailedPoints.map((point, pIdx) => (
-                    <div key={pIdx} className="flex items-start gap-2 text-xs text-slate-600">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-slate-700 shrink-0 mt-0.5" />
-                      <span>{point}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Tech Tags */}
-                <div className="flex flex-wrap gap-1.5 mb-6">
-                  {project.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-2.5 py-1 rounded-lg bg-white text-slate-700 text-xs font-medium border border-slate-200"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Action Buttons - 10% Accent #2563EB applied to interactive CTAs */}
-              <div className="pt-4 border-t border-slate-200 flex items-center gap-2">
-                {project.link ? (
-                  <a
-                    id={`project-github-btn-${project.id}`}
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold transition-colors shadow-xs"
-                  >
-                    <Github className="w-4 h-4" />
-                    <span>View GitHub Repo</span>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-80" />
-                  </a>
-                ) : (
-                  <button
-                    id={`project-view-details-btn-${project.id}`}
-                    onClick={() => onSelectProject(project)}
-                    className="flex-1 inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold transition-colors shadow-xs"
-                  >
-                    <FileCode2 className="w-4 h-4" />
-                    <span>View Specifications</span>
-                  </button>
-                )}
-
+        {/* Balanced 3-Project Showcase */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={filter}
+            id="projects-grid"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className={`grid grid-cols-1 ${
+              filteredProjects.length === 1
+                ? 'max-w-2xl'
+                : filteredProjects.length === 2
+                  ? 'md:grid-cols-2'
+                  : 'md:grid-cols-2 lg:grid-cols-3'
+            } gap-7 items-stretch`}
+          >
+            {filteredProjects.map((project, idx) => (
+              <article
+                key={project.id}
+                id={`project-card-${project.id}`}
+                className="group flex flex-col rounded-xl overflow-hidden bg-[#141821] border border-white/[0.08] hover:border-white/[0.18] transition-colors"
+              >
                 <button
-                  id={`project-quick-modal-btn-${project.id}`}
+                  type="button"
                   onClick={() => onSelectProject(project)}
-                  aria-label={`View full details for ${project.title}`}
-                  className="p-2 rounded-xl bg-white hover:bg-slate-200 text-slate-700 border border-slate-200 transition-colors"
+                  aria-label={`View technical details for ${project.title}`}
+                  className="text-left block w-full focus:outline-none cursor-pointer"
                 >
-                  <Eye className="w-4 h-4" />
+                  <ProjectVisual
+                    src={project.image}
+                    alt={project.imageAlt}
+                    title={project.title}
+                    aspectClassName="aspect-[4/3]"
+                    priority={idx === 0}
+                  />
                 </button>
-              </div>
 
-            </article>
-          ))}
-        </div>
+                <div className="p-6 flex flex-col flex-1 justify-between gap-6">
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-[#8893A5]">
+                      <span className="text-[#E5A93B] tabular-nums">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-[#B4BCC8]">{project.categoryLabel}</span>
+                    </div>
 
+                    <div className="space-y-1.5">
+                      <h3
+                        id={`project-title-${project.id}`}
+                        className="font-display text-2xl font-bold text-[#F3F5F8] tracking-tight leading-snug"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onSelectProject(project)}
+                          className="text-left hover:text-[#E5A93B] transition-colors cursor-pointer"
+                        >
+                          {project.title}
+                        </button>
+                      </h3>
+                      <p className="text-xs font-medium text-[#8893A5]">
+                        {project.subtitle}
+                      </p>
+                    </div>
+
+                    <p
+                      id={`project-desc-${project.id}`}
+                      className="text-sm text-[#B4BCC8] leading-relaxed"
+                    >
+                      {project.summary}
+                    </p>
+
+                    <p className="font-mono text-[11.5px] text-[#8893A5] leading-relaxed">
+                      {project.technologies.join(' · ')}
+                    </p>
+                  </div>
+
+                  {/* Primary Live Demo & View Repository Actions + subtle Details trigger */}
+                  <div className="pt-4 border-t border-white/[0.08] space-y-3">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <a
+                        id={`project-live-btn-${project.id}`}
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-md bg-[#E5A93B] hover:bg-[#F0BA52] text-[#0B0D11] text-xs font-semibold transition-colors whitespace-nowrap"
+                      >
+                        <span>Live Demo</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                      </a>
+
+                      <a
+                        id={`project-github-btn-${project.id}`}
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-md bg-transparent hover:bg-white/[0.06] text-[#F3F5F8] border border-white/[0.14] hover:border-white/[0.28] text-xs font-semibold transition-colors whitespace-nowrap"
+                      >
+                        <Github className="w-3.5 h-3.5 shrink-0" />
+                        <span>View Repository</span>
+                      </a>
+                    </div>
+
+                    <button
+                      id={`project-details-btn-${project.id}`}
+                      type="button"
+                      onClick={() => onSelectProject(project)}
+                      className="w-full py-1.5 text-center text-xs font-medium text-[#8893A5] hover:text-[#E5A93B] transition-colors cursor-pointer"
+                    >
+                      View technical details
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );

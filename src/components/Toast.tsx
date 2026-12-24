@@ -1,5 +1,6 @@
 import React from 'react';
-import { CheckCircle2, X } from 'lucide-react';
+import { motion } from 'motion/react';
+import { Check, X } from 'lucide-react';
 
 interface ToastProps {
   message: string;
@@ -8,24 +9,29 @@ interface ToastProps {
 
 export const Toast: React.FC<ToastProps> = ({ message, onClose }) => {
   return (
-    <div
+    <motion.div
       id="notification-toast"
       role="status"
       aria-live="polite"
-      className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-800 animate-in fade-in slide-in-from-bottom-5 duration-200"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 8 }}
+      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+      className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-[#1A202B] text-[#F3F5F8] px-4 py-3 rounded-lg border border-white/[0.14] shadow-2xl max-w-[calc(100vw-3rem)]"
     >
-      <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-      <span id="toast-message-text" className="text-sm font-medium pr-2">
+      <Check className="w-4 h-4 text-[#E5A93B] shrink-0" />
+      <span id="toast-message-text" className="text-sm font-medium pr-1">
         {message}
       </span>
       <button
         id="toast-close-btn"
+        type="button"
         onClick={onClose}
-        aria-label="Close notification"
-        className="text-slate-400 hover:text-white p-1 rounded-lg transition-colors"
+        aria-label="Dismiss notification"
+        className="text-[#8893A5] hover:text-[#F3F5F8] p-1 rounded transition-colors cursor-pointer"
       >
         <X className="w-4 h-4" />
       </button>
-    </div>
+    </motion.div>
   );
 };

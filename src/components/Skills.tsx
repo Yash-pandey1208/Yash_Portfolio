@@ -1,22 +1,18 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { SKILL_CATEGORIES } from '../data/portfolioData';
-import { Cpu, Server, Lightbulb, Code2, CheckCircle2 } from 'lucide-react';
+
+type SkillFilter = 'all' | 'core_ml' | 'web_db' | 'concepts';
+
+const SKILL_TABS: { id: SkillFilter; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'core_ml', label: 'Core & ML' },
+  { id: 'web_db', label: 'Web & Database' },
+  { id: 'concepts', label: 'Foundations' },
+];
 
 export const Skills: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'all' | 'core_ml' | 'web_db' | 'concepts'>('all');
-
-  const getCategoryIcon = (category: string) => {
-    switch (category) {
-      case 'core_ml':
-        return <Cpu className="w-5 h-5 text-slate-800" />;
-      case 'web_db':
-        return <Server className="w-5 h-5 text-slate-800" />;
-      case 'concepts':
-        return <Lightbulb className="w-5 h-5 text-slate-800" />;
-      default:
-        return <Code2 className="w-5 h-5 text-slate-800" />;
-    }
-  };
+  const [activeTab, setActiveTab] = useState<SkillFilter>('all');
 
   const filteredCategories =
     activeTab === 'all'
@@ -26,135 +22,116 @@ export const Skills: React.FC = () => {
   return (
     <section
       id="skills"
-      aria-label="Skills Section"
-      className="py-16 md:py-24 bg-[#FAFAFA] border-b border-slate-200"
+      aria-label="Technical Skills"
+      className="py-20 md:py-28 bg-[#0B0D11] border-b border-white/[0.08]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header - Slate Neutral Heading (Not Accent Blue) */}
-        <div className="max-w-3xl mb-8 md:mb-12">
-          <span
-            id="skills-section-badge"
-            className="inline-block px-3 py-1 rounded-md bg-[#F1F5F9] text-slate-600 text-xs font-semibold uppercase tracking-widest mb-2 border border-slate-200"
-          >
-            Technical Toolset
-          </span>
-          <h2
-            id="skills-heading"
-            className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug"
-          >
-            Skills &amp; Competencies
-          </h2>
-          <p id="skills-subheading" className="mt-2 text-slate-600 font-normal text-sm sm:text-base leading-relaxed">
-            Categorized overview of programming languages, frameworks, data tools, and computational concepts.
-          </p>
-        </div>
-
-        {/* Category Filter Pills (10% Accent #2563EB for Active State) */}
-        <div id="skills-filter-tabs" className="flex flex-wrap items-center gap-2 mb-8 bg-[#F1F5F9] p-1.5 rounded-xl border border-slate-200 w-fit">
-          <button
-            id="skills-filter-all"
-            onClick={() => setActiveTab('all')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 ${
-              activeTab === 'all'
-                ? 'bg-[#2563EB] text-white shadow-xs'
-                : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/60'
-            }`}
-          >
-            All Skills
-          </button>
-          <button
-            id="skills-filter-core-ml"
-            onClick={() => setActiveTab('core_ml')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 ${
-              activeTab === 'core_ml'
-                ? 'bg-[#2563EB] text-white shadow-xs'
-                : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/60'
-            }`}
-          >
-            Core &amp; ML
-          </button>
-          <button
-            id="skills-filter-web-db"
-            onClick={() => setActiveTab('web_db')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 ${
-              activeTab === 'web_db'
-                ? 'bg-[#2563EB] text-white shadow-xs'
-                : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/60'
-            }`}
-          >
-            Web &amp; DB
-          </button>
-          <button
-            id="skills-filter-concepts"
-            onClick={() => setActiveTab('concepts')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 ${
-              activeTab === 'concepts'
-                ? 'bg-[#2563EB] text-white shadow-xs'
-                : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/60'
-            }`}
-          >
-            Concepts
-          </button>
-        </div>
-
-        {/* Skill Category Cards Grid (30% Secondary #F1F5F9, Uniform 24px Padding p-6, 16-24px gap) */}
-        <div id="skills-cards-grid" className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-          {filteredCategories.map((category) => (
-            <div
-              key={category.category}
-              id={`skill-category-card-${category.category}`}
-              className="bg-[#F1F5F9] rounded-2xl p-6 border border-slate-200 flex flex-col justify-between shadow-xs"
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+        {/* Section Header + Segmented Filter */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="max-w-2xl space-y-3">
+            <p className="font-mono text-xs text-[#E5A93B] tracking-wide">
+              Technical Capabilities
+            </p>
+            <h2
+              id="skills-heading"
+              className="font-display text-3xl sm:text-4xl font-bold text-[#F3F5F8] tracking-[-0.02em] leading-[1.14]"
             >
-              <div>
-                {/* Header */}
-                <div className="flex items-center gap-3 pb-4 mb-4 border-b border-slate-200">
-                  <div className="p-2.5 rounded-xl bg-white border border-slate-200 shrink-0">
-                    {getCategoryIcon(category.category)}
-                  </div>
-                  <div>
-                    <h3 className="text-base font-bold text-slate-900 tracking-tight leading-snug">
-                      {category.title}
-                    </h3>
-                    <span className="text-xs text-slate-500 font-semibold uppercase tracking-widest">
+              Skills &amp; Toolset
+            </h2>
+            <p className="text-base text-[#9AA4B4] leading-relaxed">
+              Languages, frameworks, data stores, and engineering concepts applied across machine learning and software projects.
+            </p>
+          </div>
+
+          <div
+            id="skills-filter-tabs"
+            role="tablist"
+            aria-label="Filter skills by category"
+            className="flex flex-wrap items-center gap-1 p-1 bg-[#141821] border border-white/[0.08] rounded-lg self-start md:self-auto"
+          >
+            {SKILL_TABS.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  id={`skills-filter-${tab.id}`}
+                  role="tab"
+                  aria-selected={isActive}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative px-3.5 py-2 rounded-md text-xs sm:text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    isActive
+                      ? 'text-[#0B0D11]'
+                      : 'text-[#9AA4B4] hover:text-[#F3F5F8]'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="skills-filter-pill"
+                      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute inset-0 rounded-md bg-[#E5A93B]"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Hairline-Ruled Editorial Index */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="border-t border-b border-white/[0.08] divide-y divide-white/[0.08]"
+          >
+            {filteredCategories.map((category) => (
+              <div
+                key={category.category}
+                id={`skill-category-row-${category.category}`}
+                className="py-8 md:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start"
+              >
+                {/* Left: Domain Index, Title & Description */}
+                <div className="lg:col-span-5 space-y-2.5">
+                  <div className="flex items-center gap-3 font-mono text-xs text-[#8893A5]">
+                    <span className="text-[#E5A93B] tabular-nums">{category.index}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular-nums">
                       {category.skills.length} competencies
                     </span>
                   </div>
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[#F3F5F8] tracking-tight">
+                    {category.title}
+                  </h3>
+                  <p className="text-sm text-[#9AA4B4] leading-relaxed max-w-md">
+                    {category.description}
+                  </p>
                 </div>
 
-                <p className="text-xs sm:text-sm text-slate-600 font-normal leading-relaxed mb-6">
-                  {category.description}
-                </p>
-
-                {/* Skill Pills */}
-                <div className="flex flex-wrap gap-2">
+                {/* Right: Clean Unboxed Technical Competency Grid */}
+                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
                   {category.skills.map((skill) => (
                     <div
                       key={skill.name}
-                      id={`skill-tag-${skill.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-slate-800 text-xs font-semibold border border-slate-200 shadow-2xs hover:border-slate-300 transition-colors"
+                      className="flex items-baseline justify-between gap-4 pb-3 border-b border-white/[0.06]"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5 text-slate-700" />
-                      <span>{skill.name}</span>
-                      {skill.badge && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium border border-slate-200">
-                          {skill.badge}
-                        </span>
-                      )}
+                      <span className="text-sm sm:text-[15px] font-medium text-[#F3F5F8]">
+                        {skill.name}
+                      </span>
+                      <span className="font-mono text-xs text-[#8893A5] text-right shrink-0">
+                        {skill.role}
+                      </span>
                     </div>
                   ))}
                 </div>
               </div>
-
-              {/* Bottom Card Summary */}
-              <div className="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-                <span className="text-xs font-semibold uppercase tracking-widest text-slate-500">Verified Competency</span>
-                <span className="font-semibold text-slate-700">Practical &amp; Applied</span>
-              </div>
-            </div>
-          ))}
-        </div>
-
+            ))}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );

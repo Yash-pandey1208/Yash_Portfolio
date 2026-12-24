@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { MotionConfig, AnimatePresence } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { About } from './components/About';
@@ -19,63 +20,74 @@ import { Project } from './data/portfolioData';
 export default function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
-  const handleCopyText = (text: string, label: string) => {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(
-        () => {
-          setToastMessage(label);
-          setTimeout(() => {
-            setToastMessage(null);
-          }, 3500);
-        },
-        () => {
-          setToastMessage(`Copied: ${text}`);
-          setTimeout(() => {
-            setToastMessage(null);
-          }, 3500);
-        }
-      );
-    } else {
-      // Fallback
-      setToastMessage(`Copied: ${text}`);
-      setTimeout(() => {
-        setToastMessage(null);
-      }, 3500);
+  const showToast = useCallback((message: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
     }
-  };
+    setToastMessage(message);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 3500);
+  }, []);
+
+  const handleCopyText = useCallback(
+    (text: string, label: string) => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(label),
+          () => showToast(`Copied: ${text}`)
+        );
+      } else {
+        showToast(`Copied: ${text}`);
+      }
+    },
+    [showToast]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   return (
-    <div id="portfolio-app-root" className="min-h-screen bg-[#FAFAFA] text-slate-900 flex flex-col selection:bg-blue-100 selection:text-blue-900 font-sans">
-      {/* Top Fixed Navigation */}
-      <Navbar />
+    <MotionConfig reducedMotion="user">
+      <div
+        id="portfolio-app-root"
+        className="min-h-screen bg-[#0B0D11] text-[#F3F5F8] flex flex-col font-sans"
+      >
+        <Navbar />
 
-      {/* Main Content Sections */}
-      <main id="main-content" className="flex-1">
-        <Hero onCopyText={handleCopyText} />
-        <About />
-        <Skills />
-        <Projects onSelectProject={setSelectedProject} />
-        <Certifications />
-        <Contact onCopyText={handleCopyText} />
-      </main>
+        <main id="main-content" className="flex-1">
+          <Hero onCopyText={handleCopyText} />
+          <About />
+          <Skills />
+          <Projects onSelectProject={setSelectedProject} />
+          <Certifications />
+          <Contact onCopyText={handleCopyText} onNotify={showToast} />
+        </main>
 
-      {/* Footer */}
-      <Footer />
+        <Footer />
 
-      {/* Interactive Project Detail Modal */}
-      <ProjectModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-      />
-
-      {/* Notification Toast */}
-      {toastMessage && (
-        <Toast
-          message={toastMessage}
-          onClose={() => setToastMessage(null)}
+        <ProjectModal
+          project={selectedProject}
+          onClose={() => setSelectedProject(null)}
         />
-      )}
-    </div>
+
+        <AnimatePresence>
+          {toastMessage && (
+            <Toast
+              message={toastMessage}
+              onClose={() => setToastMessage(null)}
+            />
+          )}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
   );
 }

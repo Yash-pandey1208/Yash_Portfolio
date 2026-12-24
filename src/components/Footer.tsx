@@ -1,6 +1,6 @@
 import React from 'react';
+import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { PERSONAL_INFO } from '../data/portfolioData';
-import { Github, Linkedin, Code2, Mail, ArrowUp } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   const scrollToTop = () => {
@@ -11,132 +11,113 @@ export const Footer: React.FC = () => {
     <footer
       id="main-footer"
       aria-label="Footer"
-      className="bg-[#F1F5F9] border-t border-slate-200 py-12 text-slate-800"
+      className="bg-[#08090C] border-t border-white/[0.08] py-12 text-[#9AA4B4]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-slate-200 items-start">
-          
-          {/* Col 1: Brand & Bio */}
-          <div className="md:col-span-5 space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#2563EB] text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                YP
-              </div>
-              <span id="footer-brand-title" className="text-base font-bold text-slate-900 tracking-tight leading-snug">
-                {PERSONAL_INFO.name}
-              </span>
-            </div>
-            <p className="text-xs text-slate-600 font-normal leading-relaxed max-w-sm">
-              {PERSONAL_INFO.role} &bull; {PERSONAL_INFO.subHeadline}
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 space-y-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+          {/* Brand */}
+          <div className="md:col-span-5 space-y-2.5">
+            <a
+              id="footer-brand-title"
+              href="#hero"
+              className="font-display text-lg font-bold text-[#F3F5F8] hover:text-[#E5A93B] transition-colors"
+            >
+              {PERSONAL_INFO.name}
+            </a>
+            <p className="text-sm text-[#8893A5] max-w-sm leading-relaxed">
+              {PERSONAL_INFO.role} — applied machine learning, software engineering, and structured data systems.
             </p>
           </div>
 
-          {/* Col 2: Navigation Links */}
-          <div className="md:col-span-3 space-y-3">
-            <span className="text-xs font-semibold uppercase tracking-widest text-slate-500 block">
-              Navigation
-            </span>
-            <ul className="space-y-2 text-xs font-medium text-slate-700">
+          {/* Site Navigation */}
+          <div className="md:col-span-4 space-y-3">
+            <p className="font-mono text-xs text-[#8893A5]">Sections</p>
+            <ul className="grid grid-cols-2 gap-y-2 gap-x-6 text-sm">
               <li>
-                <a id="footer-link-about" href="#about" className="hover:text-[#2563EB] transition-colors">
-                  About Me
+                <a href="#about" className="text-[#B4BCC8] hover:text-[#F3F5F8] transition-colors">
+                  About
                 </a>
               </li>
               <li>
-                <a id="footer-link-skills" href="#skills" className="hover:text-[#2563EB] transition-colors">
-                  Skills &amp; Tools
+                <a href="#skills" className="text-[#B4BCC8] hover:text-[#F3F5F8] transition-colors">
+                  Skills
                 </a>
               </li>
               <li>
-                <a id="footer-link-projects" href="#projects" className="hover:text-[#2563EB] transition-colors">
-                  Featured Projects
+                <a href="#projects" className="text-[#B4BCC8] hover:text-[#F3F5F8] transition-colors">
+                  Projects
                 </a>
               </li>
               <li>
-                <a id="footer-link-certifications" href="https://www.credly.com/badges/e6ed7c18-f09a-4f1a-933f-09912db79c4f/public_url" className="hover:text-[#2563EB] transition-colors">
+                <a href="#certifications" className="text-[#B4BCC8] hover:text-[#F3F5F8] transition-colors">
                   Certifications
                 </a>
               </li>
               <li>
-                <a id="footer-link-contact" href="#contact" className="hover:text-[#2563EB] transition-colors">
-                  Contact &amp; Reach Out
+                <a href="#contact" className="text-[#B4BCC8] hover:text-[#F3F5F8] transition-colors">
+                  Contact
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Col 3: Direct Connect */}
-          <div className="md:col-span-4 space-y-3">
-            <span className="text-xs font-semibold uppercase tracking-widest text-slate-500 block">
-              Direct Channels
-            </span>
-            <div className="space-y-1.5 text-xs text-slate-700">
-              <div>
-                <a
-                  id="footer-email-link"
-                  href={PERSONAL_INFO.links.email}
-                  className="hover:text-[#2563EB] font-medium transition-colors inline-flex items-center gap-1.5"
-                >
-                  <Mail className="w-3.5 h-3.5 text-[#2563EB]" />
-                  <span>{PERSONAL_INFO.email}</span>
-                </a>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 pt-2">
+          {/* External Links */}
+          <div className="md:col-span-3 space-y-3">
+            <p className="font-mono text-xs text-[#8893A5]">Connect</p>
+            <div className="flex flex-col gap-2 text-sm">
               <a
-                id="footer-social-github"
-                href="https://github.com/Yash-pandey1208"
+                href={PERSONAL_INFO.links.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="GitHub"
-                className="p-2 rounded-lg bg-white hover:bg-slate-200 text-slate-800 transition-colors border border-slate-200"
+                className="inline-flex items-center gap-1 text-[#B4BCC8] hover:text-[#F3F5F8] transition-colors w-fit"
               >
-                <Github className="w-4 h-4" />
+                <span>GitHub</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#8893A5]" />
               </a>
               <a
-                id="footer-social-linkedin"
-                href="https://www.linkedin.com/in/yash-pandey-577106381/"
+                href={PERSONAL_INFO.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                className="p-2 rounded-lg bg-white hover:bg-slate-200 text-[#2563EB] transition-colors border border-slate-200"
+                className="inline-flex items-center gap-1 text-[#B4BCC8] hover:text-[#F3F5F8] transition-colors w-fit"
               >
-                <Linkedin className="w-4 h-4" />
+                <span>LinkedIn</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#8893A5]" />
               </a>
               <a
-                id="footer-social-leetcode"
-                href="https://leetcode.com/u/YASH_2211/"
+                href={PERSONAL_INFO.links.leetcode}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="LeetCode"
-                className="p-2 rounded-lg bg-white hover:bg-slate-200 text-amber-600 transition-colors border border-slate-200"
+                className="inline-flex items-center gap-1 text-[#B4BCC8] hover:text-[#F3F5F8] transition-colors w-fit"
               >
-                <Code2 className="w-4 h-4" />
+                <span>LeetCode</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#8893A5]" />
+              </a>
+              <a
+                href={PERSONAL_INFO.links.email}
+                className="text-[#B4BCC8] hover:text-[#E5A93B] transition-colors w-fit"
+              >
+                {PERSONAL_INFO.email}
               </a>
             </div>
           </div>
-
         </div>
 
-        {/* Bottom copyright row */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <div className="pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8893A5]">
           <p id="footer-copyright-text">
-            &copy; {new Date().getFullYear()} {PERSONAL_INFO.name}. Built with React, TypeScript &amp; Tailwind CSS.
+            &copy; {new Date().getFullYear()} {PERSONAL_INFO.name}. All rights reserved.
           </p>
 
           <button
             id="footer-back-to-top-btn"
+            type="button"
             onClick={scrollToTop}
-            className="inline-flex items-center gap-1.5 text-slate-700 hover:text-[#2563EB] font-semibold transition-colors px-3 py-1.5 rounded-lg bg-white border border-slate-200 shadow-xs"
+            className="inline-flex items-center gap-1.5 text-[#B4BCC8] hover:text-[#E5A93B] transition-colors cursor-pointer"
           >
             <span>Back to top</span>
             <ArrowUp className="w-3.5 h-3.5" />
           </button>
         </div>
-
       </div>
     </footer>
   );
 };
-
