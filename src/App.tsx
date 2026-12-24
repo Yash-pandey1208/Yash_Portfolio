@@ -59,7 +59,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div
         id="portfolio-app-root"
-        className="min-h-screen bg-[#0B0D11] text-[#F3F5F8] flex flex-col font-sans"
+        className="min-h-screen bg-[#F7F4EE] text-[#1C1B19] flex flex-col font-sans"
       >
         <Navbar />
 

@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, ArrowUpRight, Copy, Check } from 'lucide-react';
-import { PERSONAL_INFO, HERO_VISUAL } from '../data/portfolioData';
+import {
+  PERSONAL_INFO,
+  HERO_VISUAL,
+  ENGINEERING_NOTE,
+} from '../data/portfolioData';
 
 interface HeroProps {
   onCopyText: (text: string, label: string) => void;
@@ -21,65 +25,56 @@ export const Hero: React.FC<HeroProps> = ({ onCopyText }) => {
     <section
       id="hero"
       aria-label="Introduction"
-      className="relative pt-24 pb-16 md:pt-32 md:pb-24 bg-[#0B0D11] hero-grid-surface border-b border-white/[0.08] overflow-hidden"
+      className="pt-24 pb-16 md:pt-32 md:pb-24 bg-[#F7F4EE] border-b border-[#E4DDD1]"
     >
-      {/* Subtle directional ambient light near top edge */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 right-0 w-[680px] h-[420px] bg-[radial-gradient(ellipse_at_center,rgba(229,169,59,0.08),transparent_65%)]"
-      />
-
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-          {/* Left Column: Focused Identity & Positioning */}
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-stretch">
+          {/* Left Column: Editorial Identity, Value Prop, CTAs, Links */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 flex flex-col justify-between gap-8 lg:py-3"
+            className="lg:col-span-6 flex flex-col justify-between gap-10 lg:py-4"
           >
-            <div className="space-y-6">
+            <div className="space-y-7">
               <p
                 id="hero-kicker"
-                className="font-mono text-xs sm:text-[13px] text-[#E5A93B] tracking-wide"
+                className="font-mono text-xs sm:text-[13px] tracking-wide text-[#686259]"
               >
-                {PERSONAL_INFO.role}
-                <span className="text-[#8893A5] mx-2" aria-hidden="true">·</span>
-                <span className="text-[#B4BCC8]">{PERSONAL_INFO.location}</span>
+                <span className="text-[#B85A3A] font-medium">
+                  {PERSONAL_INFO.role}
+                </span>
+                <span className="mx-2 text-[#CFC5B4]" aria-hidden="true">
+                  ·
+                </span>
+                <span>{PERSONAL_INFO.location}</span>
               </p>
 
-              <div className="space-y-5">
+              <div className="space-y-6">
                 <h1
                   id="hero-full-name"
-                  className="font-display font-bold tracking-[-0.03em] text-[#F3F5F8] leading-[1.03]"
-                  style={{ fontSize: 'clamp(2.75rem, 6vw, 4.75rem)' }}
+                  className="font-display font-semibold tracking-[-0.03em] text-[#1C1B19] leading-[1.02]"
+                  style={{ fontSize: 'clamp(3rem, 6vw, 5rem)' }}
                 >
                   {PERSONAL_INFO.name}
                 </h1>
 
                 <p
                   id="hero-headline"
-                  className="font-display text-xl sm:text-2xl lg:text-[26px] font-medium text-[#E2E6ED] leading-[1.3] max-w-2xl"
+                  className="text-lg sm:text-[21px] text-[#4A4640] leading-[1.58] max-w-[46ch]"
                 >
                   {PERSONAL_INFO.headline}
-                </p>
-
-                <p
-                  id="hero-sub-headline"
-                  className="text-base text-[#9AA4B4] leading-relaxed max-w-xl"
-                >
-                  {PERSONAL_INFO.subHeadline}
                 </p>
               </div>
 
               <div
                 id="hero-cta-group"
-                className="flex flex-wrap items-center gap-4 pt-2"
+                className="flex flex-wrap items-center gap-3.5 pt-1"
               >
                 <a
                   id="hero-btn-explore-projects"
                   href="#projects"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-[#E5A93B] hover:bg-[#F0BA52] text-[#0B0D11] text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-[#1E4332] hover:bg-[#163325] text-[#FFFFFF] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>View Projects</span>
                   <ArrowRight className="w-4 h-4" />
@@ -88,89 +83,120 @@ export const Hero: React.FC<HeroProps> = ({ onCopyText }) => {
                 <a
                   id="hero-btn-contact-me"
                   href="#contact"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-transparent hover:bg-white/[0.05] text-[#F3F5F8] text-sm font-semibold border border-white/[0.14] hover:border-white/[0.28] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-[#FFFFFF] hover:bg-[#F0EBE1] text-[#1C1B19] text-sm font-medium border border-[#D8D0C2] hover:border-[#B9B0A0] transition-colors whitespace-nowrap shrink-0"
                 >
-                  <span>Connect</span>
+                  <span>Get in Touch</span>
                 </a>
               </div>
             </div>
 
-            {/* Quiet unboxed profile links */}
-            <div className="pt-6 border-t border-white/[0.08] flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            {/* Social links & one-click copy-email */}
+            <div className="pt-6 border-t border-[#E4DDD1] flex flex-wrap items-center gap-x-5 gap-y-2.5 text-sm">
               <a
                 id="hero-link-github"
                 href={PERSONAL_INFO.links.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[#B4BCC8] hover:text-[#F3F5F8] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 text-[#4A4640] hover:text-[#1E4332] transition-colors whitespace-nowrap shrink-0 font-medium"
               >
                 <span>GitHub</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-[#8893A5]" />
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#686259]" />
               </a>
-              <span className="text-white/20" aria-hidden="true">·</span>
+              <span className="text-[#CFC5B4]" aria-hidden="true">
+                ·
+              </span>
               <a
                 id="hero-link-linkedin"
                 href={PERSONAL_INFO.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[#B4BCC8] hover:text-[#F3F5F8] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 text-[#4A4640] hover:text-[#1E4332] transition-colors whitespace-nowrap shrink-0 font-medium"
               >
                 <span>LinkedIn</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-[#8893A5]" />
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#686259]" />
               </a>
-              <span className="text-white/20" aria-hidden="true">·</span>
+              <span className="text-[#CFC5B4]" aria-hidden="true">
+                ·
+              </span>
               <a
                 id="hero-link-leetcode"
                 href={PERSONAL_INFO.links.leetcode}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[#B4BCC8] hover:text-[#F3F5F8] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 text-[#4A4640] hover:text-[#1E4332] transition-colors whitespace-nowrap shrink-0 font-medium"
               >
                 <span>LeetCode</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-[#8893A5]" />
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#686259]" />
               </a>
-              <span className="text-white/20" aria-hidden="true">·</span>
+              <span className="text-[#CFC5B4]" aria-hidden="true">
+                ·
+              </span>
               <button
                 id="hero-copy-email-btn"
                 type="button"
                 onClick={handleCopyEmail}
-                className="inline-flex items-center gap-1.5 text-[#B4BCC8] hover:text-[#E5A93B] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                aria-label={`Copy email address ${PERSONAL_INFO.email}`}
+                className="inline-flex items-center gap-1.5 text-[#4A4640] hover:text-[#1E4332] transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 {copied ? (
-                  <Check className="w-3.5 h-3.5 text-[#E5A93B]" />
+                  <Check className="w-3.5 h-3.5 text-[#1E4332]" />
                 ) : (
-                  <Copy className="w-3.5 h-3.5 text-[#8893A5]" />
+                  <Copy className="w-3.5 h-3.5 text-[#B85A3A]" />
                 )}
-                <span className="font-mono text-xs">{PERSONAL_INFO.email}</span>
+                <span className="font-mono text-xs">
+                  {copied ? 'Email copied' : PERSONAL_INFO.email}
+                </span>
               </button>
             </div>
           </motion.div>
 
-          {/* Right Column: Clean Editorial Artwork (no Engineering caption clutter) */}
+          {/* Right Column: Sunlit Editorial Workspace Photo + Personal Engineering Note Card */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 flex flex-col"
+            className="lg:col-span-6 flex flex-col gap-5"
           >
-            <div className="relative w-full h-full min-h-[260px] sm:min-h-[340px] lg:min-h-[380px] rounded-xl overflow-hidden border border-white/[0.1] bg-[#141821]">
-              {imageError ? (
-                <div className="absolute inset-0 bg-gradient-to-br from-[#1A202B] via-[#12151C] to-[#0B0D11]" />
-              ) : (
-                <img
-                  src={HERO_VISUAL.src}
-                  alt={HERO_VISUAL.alt}
-                  referrerPolicy="no-referrer"
-                  loading="eager"
-                  onError={() => setImageError(true)}
-                  className="w-full h-full object-cover"
-                />
-              )}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#0B0D11]/45 via-transparent to-transparent"
-              />
+            <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#FFFFFF] border border-[#E4DDD1] p-2">
+              <div className="relative w-full h-full rounded-[7px] overflow-hidden bg-[#EFEAE0]">
+                {imageError ? (
+                  <div
+                    className="absolute inset-0 flex items-center justify-center bg-[#EFEAE0] text-[#686259] text-sm font-display italic"
+                    role="img"
+                    aria-label={HERO_VISUAL.alt}
+                  >
+                    Sunlit workspace plate
+                  </div>
+                ) : (
+                  <img
+                    src={HERO_VISUAL.src}
+                    alt={HERO_VISUAL.alt}
+                    referrerPolicy="no-referrer"
+                    loading="eager"
+                    onError={() => setImageError(true)}
+                    className="w-full h-full object-cover"
+                  />
+                )}
+              </div>
             </div>
+
+            <figure
+              id="hero-engineering-note"
+              className="rounded-xl bg-[#FFFFFF] border border-[#E4DDD1] p-5 sm:p-6 space-y-2.5"
+            >
+              <div className="flex items-center justify-between gap-4 font-mono text-xs text-[#686259]">
+                <span className="text-[#B85A3A] font-medium">
+                  {ENGINEERING_NOTE.label}
+                </span>
+                <span className="tabular-nums">00</span>
+              </div>
+              <blockquote className="font-display italic text-[17px] sm:text-lg text-[#1C1B19] leading-[1.52] max-w-[56ch]">
+                &ldquo;{ENGINEERING_NOTE.quote}&rdquo;
+              </blockquote>
+              <figcaption className="font-mono text-[11.5px] text-[#686259] pt-1">
+                {ENGINEERING_NOTE.attribution}
+              </figcaption>
+            </figure>
           </motion.div>
         </div>
       </div>

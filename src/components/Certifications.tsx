@@ -18,15 +18,15 @@ const BadgeAsset: React.FC<{ credential: Credential }> = ({ credential }) => {
   if (failedAll) {
     return (
       <div
-        className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-[#0B0D11] border border-white/[0.14] flex flex-col items-center justify-center text-center p-2 shrink-0"
+        className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-[#F7F4EE] border border-[#E4DDD1] flex flex-col items-center justify-center text-center p-2 shrink-0"
         role="img"
         aria-label={credential.badgeAlt}
       >
-        <ShieldCheck className="w-7 h-7 text-[#E5A93B] mb-1" aria-hidden="true" />
-        <span className="font-mono text-[11px] font-medium text-[#F3F5F8] leading-tight">
+        <ShieldCheck className="w-7 h-7 text-[#1E4332] mb-1" aria-hidden="true" />
+        <span className="font-mono text-[11px] font-medium text-[#1C1B19] leading-tight">
           {credential.examCode}
         </span>
-        <span className="text-[10px] text-[#8893A5] leading-tight">
+        <span className="text-[10px] text-[#686259] leading-tight">
           {credential.issuer}
         </span>
       </div>
@@ -34,7 +34,7 @@ const BadgeAsset: React.FC<{ credential: Credential }> = ({ credential }) => {
   }
 
   return (
-    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-[#0B0D11]/70 border border-white/[0.1] p-1.5 flex items-center justify-center shrink-0">
+    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-[#FAF8F4] border border-[#E4DDD1] p-1.5 flex items-center justify-center shrink-0">
       <img
         id={`cert-badge-img-${credential.id}`}
         src={src}
@@ -53,21 +53,21 @@ export const Certifications: React.FC = () => {
     <section
       id="certifications"
       aria-label="Certifications"
-      className="py-20 md:py-28 bg-[#0B0D11] border-b border-white/[0.08]"
+      className="py-20 md:py-28 bg-[#F7F4EE] border-b border-[#E4DDD1]"
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-        <div className="max-w-2xl space-y-3 mb-10 md:mb-12">
-          <p className="font-mono text-xs text-[#E5A93B] tracking-wide">
-            Credentials
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <div className="max-w-xl space-y-3 mb-10 md:mb-12">
+          <p className="font-mono text-xs tracking-wide text-[#B85A3A]">
+            04 · Credentials
           </p>
           <h2
             id="certifications-heading"
-            className="font-display text-3xl sm:text-4xl font-bold text-[#F3F5F8] tracking-[-0.02em] leading-[1.14]"
+            className="font-display text-3xl sm:text-[40px] font-semibold text-[#1C1B19] tracking-[-0.025em] leading-[1.12]"
           >
             Certifications
           </h2>
-          <p className="text-base text-[#9AA4B4] leading-relaxed">
-            Cloud certification record and public verification link.
+          <p className="text-[15.5px] text-[#4A4640] leading-relaxed max-w-[52ch]">
+            Verified cloud credential and public issuance record.
           </p>
         </div>
 
@@ -80,41 +80,40 @@ export const Certifications: React.FC = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="relative rounded-xl bg-[#141821] border border-white/[0.08] hover:border-white/[0.16] transition-colors p-6 sm:p-8 lg:p-10"
+              className="rounded-xl bg-[#FFFFFF] border border-[#E4DDD1] hover:border-[#CFC5B4] transition-colors p-6 sm:p-8 lg:p-10"
             >
-              {/* Top Row: Left text info, Top-Right authentic Microsoft AZ-900 badge */}
-              <div className="flex flex-col-reverse sm:flex-row sm:items-start justify-between gap-6 pb-6 border-b border-white/[0.08]">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-start justify-between gap-6 pb-6 border-b border-[#EDE7DC]">
                 <div className="space-y-2.5 max-w-2xl">
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-[#8893A5]">
-                    <span className="text-[#E5A93B]">{cred.issuer}</span>
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-[#686259]">
+                    <span className="text-[#B85A3A] font-medium">
+                      {cred.issuer}
+                    </span>
                     <span aria-hidden="true">·</span>
-                    <span className="text-[#B4BCC8]">{cred.examCode}</span>
+                    <span className="text-[#1C1B19]">{cred.examCode}</span>
                     <span aria-hidden="true">·</span>
                     <span>{cred.domain}</span>
                   </div>
 
                   <h3
                     id={`cert-title-${cred.id}`}
-                    className="font-display text-2xl sm:text-3xl font-bold text-[#F3F5F8] tracking-tight leading-tight"
+                    className="font-display text-2xl sm:text-3xl font-semibold text-[#1C1B19] tracking-[-0.02em] leading-tight"
                   >
                     {cred.title}
                   </h3>
                 </div>
 
-                {/* Official Microsoft Azure AZ-900 Badge positioned in top-right corner */}
                 <div
                   id={`cert-badge-container-${cred.id}`}
-                  className="self-end sm:self-start shrink-0"
+                  className="self-start shrink-0"
                 >
                   <BadgeAsset credential={cred} />
                 </div>
               </div>
 
-              {/* Bottom Row: Description & Verification Action */}
               <div className="pt-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <p
                   id={`cert-description-${cred.id}`}
-                  className="text-sm sm:text-[15px] text-[#B4BCC8] leading-relaxed max-w-2xl"
+                  className="text-[15px] text-[#4A4640] leading-relaxed max-w-[60ch]"
                 >
                   {cred.description}
                 </p>
@@ -126,7 +125,7 @@ export const Certifications: React.FC = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Verify ${cred.title} on Credly`}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-[#E5A93B] hover:bg-[#F0BA52] text-[#0B0D11] text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-[#1E4332] hover:bg-[#163325] text-[#FFFFFF] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                   >
                     <span>Verify Credential</span>
                     <ArrowUpRight className="w-4 h-4" />

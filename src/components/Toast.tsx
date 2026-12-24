@@ -17,9 +17,9 @@ export const Toast: React.FC<ToastProps> = ({ message, onClose }) => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 8 }}
       transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-[#1A202B] text-[#F3F5F8] px-4 py-3 rounded-lg border border-white/[0.14] shadow-2xl max-w-[calc(100vw-3rem)]"
+      className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-[#1C1B19] text-[#F7F4EE] px-4 py-3 rounded-lg border border-[#3A3732] shadow-xl max-w-[calc(100vw-3rem)]"
     >
-      <Check className="w-4 h-4 text-[#E5A93B] shrink-0" />
+      <Check className="w-4 h-4 text-[#A3C9B5] shrink-0" />
       <span id="toast-message-text" className="text-sm font-medium pr-1">
         {message}
       </span>
@@ -28,7 +28,7 @@ export const Toast: React.FC<ToastProps> = ({ message, onClose }) => {
         type="button"
         onClick={onClose}
         aria-label="Dismiss notification"
-        className="text-[#8893A5] hover:text-[#F3F5F8] p-1 rounded transition-colors cursor-pointer"
+        className="text-[#B8B2A7] hover:text-[#FFFFFF] p-1 rounded transition-colors cursor-pointer"
       >
         <X className="w-4 h-4" />
       </button>

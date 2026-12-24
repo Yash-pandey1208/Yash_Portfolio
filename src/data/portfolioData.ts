@@ -1,7 +1,4 @@
-import heroAbstractImg from '../assets/images/hero_abstract_systems_1798091904686.jpg';
-import salesDashboardImg from '../assets/images/project_sales_dashboard_1798091906622.jpg';
-import cyberTraceImg from '../assets/images/project_cybertrace_1798092590715.jpg';
-import folioStudioImg from '../assets/images/project_folio_studio_1798092590039.jpg';
+import heroWorkspaceImg from '../assets/images/hero_sunlit_desk_editorial_1798121065149.jpg';
 
 export type ProjectCategory = 'Full-Stack' | 'Cybersecurity' | 'AI/ML';
 
@@ -58,8 +55,15 @@ export interface InterestPillar {
 }
 
 export const HERO_VISUAL = {
-  src: heroAbstractImg,
-  alt: 'Architectural composition of matte black aluminum planes and smoked optical glass with subtle amber edge lighting',
+  src: heroWorkspaceImg,
+  alt: 'Warm sunlit oak study desk with a laptop, open cream notebook with pencil sketches, deep forest green ceramic mug, and small terracotta plant by a window',
+};
+
+export const ENGINEERING_NOTE = {
+  label: 'Engineering Note',
+  quote:
+    'I prefer software that explains itself—clear schemas, readable code paths, and honest interfaces built for the people who depend on them.',
+  attribution: 'Yash Pandey — Working principle',
 };
 
 const RECIPIENT_EMAIL = 'yashpandey2211@gmail.com';
@@ -77,9 +81,8 @@ export const CONTACT_CONFIG = {
 export const PERSONAL_INFO = {
   name: 'Yash Pandey',
   role: 'AI/ML & Software Developer',
-  headline: 'Building intelligent systems, security tools, and full-stack applications.',
-  subHeadline:
-    'Focused on applied AI/ML, cybersecurity tooling, data analytics, and clean web interfaces.',
+  headline:
+    'I build applied machine learning tools, security dashboards, and clear full-stack software.',
   location: 'India',
   email: RECIPIENT_EMAIL,
   links: {
@@ -89,9 +92,9 @@ export const PERSONAL_INFO = {
     email: `mailto:${RECIPIENT_EMAIL}`,
   },
   aboutParagraphs: [
-    'I focus on Artificial Intelligence, Machine Learning, and practical software development—driven by solving real-world problems through data, intelligent systems, and usable interfaces.',
-    'My work centers on Python pipelines, full-stack web applications, cybersecurity experimentation, and AI-assisted workflows. I prefer shipping concrete implementations that strengthen both architecture and reliability.',
-    'I enjoy collaborating on technical projects, hackathons, and problem-solving initiatives where thoughtful design meets solid execution.',
+    'My work sits at the overlap of machine learning, data engineering, and practical web software. I start from concrete questions—how a team inspects sales shifts, traces a suspicious network flow, or turns a raw resume into a clean site.',
+    'Most days that means writing Python pipelines, designing relational schemas in SQL and Supabase, and shipping React interfaces that keep technical decisions readable rather than hidden.',
+    'I enjoy collaborating on thoughtful products, open-source tooling, and fast-moving engineering problems where careful structure makes the difference.',
   ],
 };
 
@@ -101,13 +104,13 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     category: 'core_ml',
     index: '01',
     description:
-      'Numerical computing, exploratory data analysis, model workflows, and generative AI orchestration built primarily with Python.',
+      'Numerical computing, exploratory analysis, model workflows, and structured language-model pipelines written in Python.',
     skills: [
       { name: 'Python', role: 'Primary Language' },
       { name: 'Pandas', role: 'Data Processing' },
       { name: 'NumPy', role: 'Numerical Compute' },
       { name: 'Matplotlib', role: 'Visualization' },
-      { name: 'LLM Workflows', role: 'Automation & GenAI' },
+      { name: 'LLM Workflows', role: 'Structured Extraction' },
     ],
   },
   {
@@ -115,11 +118,11 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     category: 'web_db',
     index: '02',
     description:
-      'Responsive component-driven interfaces paired with serverless backends, relational schemas, and document stores.',
+      'Component-driven web interfaces paired with Express APIs, relational tables, and document storage.',
     skills: [
-      { name: 'React', role: 'Frontend Architecture' },
-      { name: 'Tailwind CSS', role: 'Design Systems' },
-      { name: 'Supabase', role: 'Backend & PostgreSQL' },
+      { name: 'React', role: 'Frontend UI' },
+      { name: 'Tailwind CSS', role: 'Styling Systems' },
+      { name: 'Supabase', role: 'Backend & Postgres' },
       { name: 'SQL', role: 'Querying & Joins' },
       { name: 'MySQL', role: 'Relational DBMS' },
       { name: 'MongoDB', role: 'Document Store' },
@@ -130,12 +133,12 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     category: 'concepts',
     index: '03',
     description:
-      'Algorithmic problem solving, structured API design, ingestion pipelines, and accessible user interface architecture.',
+      'Algorithmic thinking, predictable REST boundaries, ingestion pipelines, and calm interface hierarchy.',
     skills: [
       { name: 'Data Structures & Algorithms', role: 'Problem Solving' },
-      { name: 'REST APIs', role: 'Service Integration' },
-      { name: 'Data Pipelines', role: 'ETL & Orchestration' },
-      { name: 'UI Design', role: 'Usability & Layout' },
+      { name: 'REST APIs', role: 'Service Contracts' },
+      { name: 'Data Pipelines', role: 'ETL & Parsing' },
+      { name: 'UI Design', role: 'Clarity & Layout' },
     ],
   },
 ];
@@ -151,19 +154,19 @@ export const PROJECTS: Project[] = [
     status: 'Live Deployment',
     isDeployed: true,
     summary:
-      'An interactive sales analytics dashboard that presents SIM sales data through charts, metric cards, date filtering, and an AI insights panel.',
+      'An interactive analytics dashboard for tracking SIM and eSIM revenue over time, with KPI summaries, date-range filtering, carrier metrics, and an AI insights panel.',
     problem:
-      'Tracking revenue trends and top-performing products in static spreadsheets slows down decision-making and hides performance shifts across time windows.',
+      'Reading revenue trends and order velocity out of static spreadsheets slows down decisions and obscures shifts across shorter reporting windows.',
     implementationHighlights: [
-      'Interactive visualizations built with Recharts including composed, revenue area, and revenue line charts alongside metric cards and top product rankings.',
-      'Date-range filtering via a custom calendar picker, analytics views, and settings management connected to a Supabase backend.',
-      'Includes an Express server layer (server.ts) and an AI insights panel powered by Google Gemini.',
+      'Interactive Recharts time-series and composed revenue graphs paired with daily average readouts, sparklines, and peak single-day highlights.',
+      'Date-range filtering via a custom calendar selector (7D / 30D windows), dedicated analytics views, and settings connected to a Supabase backend.',
+      'Backed by an Express service layer (server.ts) and an AI insights panel powered by Google Gemini.',
     ],
     technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Recharts', 'Express', 'Gemini API'],
     githubUrl: 'https://github.com/Yash-pandey1208/Sales_Dashboard',
     liveUrl: 'https://sales-dashboard-topaz-tau.vercel.app/',
-    image: salesDashboardImg,
-    imageAlt: 'Layered smoked glass analytical panels with fine brass bar and line contours on obsidian slate',
+    image: './assets/aistudio/Screenshot_2026-12-24_192907_3afb5ef6.png',
+    imageAlt: 'NexusSales telecom sales dashboard showing net revenue, order metrics, active customers, and continuous revenue-over-time line chart',
   },
   {
     id: 'cybertrace',
@@ -175,19 +178,19 @@ export const PROJECTS: Project[] = [
     status: 'Live Deployment',
     isDeployed: true,
     summary:
-      'A web-based cybersecurity threat analysis and explainability dashboard featuring interactive dataset visualizations, threat trace results, and SHAP feature-importance charts.',
+      'A cybersecurity threat analysis and explainability interface for ingesting network flow CSVs, inspecting threat trace outputs, and reading SHAP feature-importance charts.',
     problem:
-      'Threat detection outputs are difficult to trust and act on without structured trace results and transparent insight into which features influenced a model decision.',
+      'Automated threat classifications are hard to trust without structured trace breakdowns and clear visibility into which flow features drove each alert.',
     implementationHighlights: [
-      'Guided workflow spanning overview (HomeView), structured threat trace outputs (ResultsView backed by threatTraceSchema), and dataset exploration (DatasetCharts).',
-      'Model explainability dashboard (ExplainabilityView and ShapBarChart) visualizing SHAP (SHapley Additive exPlanations) feature importance scores.',
-      'Built as a responsive React, TypeScript, and Vite application with Recharts visualizations and an Express service layer.',
+      'Three-step workflow covering CSV traffic ingestion (65-column CICIDS2017 flow files or sample data), structured trace results (ResultsView backed by threatTraceSchema), and dataset charts.',
+      'Explainability view (ExplainabilityView and ShapBarChart) plotting SHAP (SHapley Additive exPlanations) feature-importance contributions.',
+      'Built as a responsive React, TypeScript, and Vite client with Recharts visualizations and an Express backend.',
     ],
     technologies: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Recharts', 'SHAP', 'Express', 'Gemini API'],
     githubUrl: 'https://github.com/Yash-pandey1208/Cybertrace',
     liveUrl: 'https://cybertrace-six.vercel.app/',
-    image: cyberTraceImg,
-    imageAlt: 'Architectural dark obsidian grid with smoked glass nodes and warm amber signal pathways representing CyberTrace',
+    image: './assets/aistudio/Screenshot_2026-12-24_192850_7896499d.png',
+    imageAlt: 'ThreatTrace interface showing the Analyze Traffic step and CICIDS2017 CSV flow ingestion drop zone',
   },
   {
     id: 'folio-studio',
@@ -199,19 +202,19 @@ export const PROJECTS: Project[] = [
     status: 'Live Deployment',
     isDeployed: true,
     summary:
-      'An AI-assisted resume and developer portfolio generator with Gemini extraction, multi-format document parsing, live portfolio previews, and ATS-friendly PDF exports.',
+      'A resume-to-portfolio workspace that parses PDF, DOCX, TXT, or OCR images, extracts structured data with Gemini, and previews both a web portfolio and an ATS resume sheet.',
     problem:
-      'Transforming raw resume files or unstructured notes into both a clean web portfolio and a single-column ATS-ready resume typically requires repetitive manual editing.',
+      'Keeping a personal developer site and a clean single-column ATS resume in sync usually means duplicating edits across tools and formatting by hand.',
     implementationHighlights: [
-      'Supports three input modes: in-memory server-side parsing for PDF (pdfjs-dist), DOCX (mammoth), TXT, and OCR images (tesseract.js) up to 8 MB; Google Gemini extraction (POST /api/gemini/extract) with local parser fallback; and direct structured editing.',
-      'Renders live dark web portfolio previews, single-column ATS resume sheets, print/PDF exports, and downloadable structured JSON.',
-      'Containerized Node.js and Express backend with Docker, validating file extensions, MIME types, and file header signatures in memory without persisting uploads to disk.',
+      'Three input paths: in-memory server-side parsing for PDF (pdfjs-dist), DOCX (mammoth), TXT, and OCR images (tesseract.js) up to 8 MB; Gemini extraction (POST /api/gemini/extract) with local parser fallback; and direct structured editing.',
+      'Side-by-side live web portfolio preview, single-column ATS resume sheet, print-to-PDF export, and downloadable JSON output.',
+      'Containerized Node.js and Express server using Docker that checks file extensions, MIME types, and header signatures in memory with no disk persistence.',
     ],
     technologies: ['JavaScript', 'HTML5 / CSS3', 'Express', 'Gemini API', 'pdfjs-dist', 'mammoth', 'tesseract.js', 'Docker'],
     githubUrl: 'https://github.com/Yash-pandey1208/Folio-Studio',
     liveUrl: 'https://folio-studio-1ax4.onrender.com',
-    image: folioStudioImg,
-    imageAlt: 'Matte charcoal resume and portfolio layout folios beneath a translucent grid sheet with brushed brass stylus',
+    image: './assets/aistudio/Screenshot_2026-12-24_193123_2a1d03b1.png',
+    imageAlt: 'Folio Studio interface showing resume file upload pane on the left and live dark web portfolio preview panel on the right',
   },
 ];
 
@@ -219,30 +222,30 @@ export const INTEREST_PILLARS: InterestPillar[] = [
   {
     id: 'ml-models',
     index: '01',
-    title: 'ML & AI Workflows',
+    title: 'Applied ML & Workflows',
     description:
-      'Building practical machine learning pipelines and AI-assisted automation around clear real-world problems.',
+      'Turning raw inputs into reproducible Python pipelines, structured extraction flows, and explainable outputs.',
   },
   {
     id: 'data-pipelines',
     index: '02',
-    title: 'Data Analytics & Systems',
+    title: 'Data Systems & Interfaces',
     description:
-      'Turning raw records into structured schemas, clean API layers, and responsive interactive dashboards.',
+      'Pairing clean SQL schemas and Express APIs with calm dashboards that make patterns easy to inspect.',
   },
   {
     id: 'security',
     index: '03',
-    title: 'Cybersecurity Tooling',
+    title: 'Security & Explainability',
     description:
-      'Exploring structured investigation workflows and defensive software engineering practices.',
+      'Building investigation interfaces that show why a model flagged a record, not just the label it returned.',
   },
   {
     id: 'hackathons',
     index: '04',
-    title: 'Rapid Prototyping',
+    title: 'Thoughtful Prototyping',
     description:
-      'Shipping working applications under constraints while strengthening algorithmic and design fundamentals.',
+      'Shipping working software under real constraints while sharpening algorithmic and editorial fundamentals.',
   },
 ];
 
