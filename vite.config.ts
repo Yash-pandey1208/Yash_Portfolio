@@ -5,8 +5,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(({command}) => {
   return {
-    // Use GitHub Pages repository base path for production builds while serving at root in local dev preview.
-    base: command === 'build' ? '/Yash_Portfolio/' : '/',
+    // GitHub Pages needs the repository path; Render and Vercel serve from the domain root.
+    base: command === 'build' && process.env.GITHUB_ACTIONS ? '/Yash_Portfolio/' : '/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
