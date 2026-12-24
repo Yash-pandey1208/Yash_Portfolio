@@ -36,6 +36,8 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText, onNotify }) => {
 
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [draftState, setDraftState] = useState<'idle' | 'ready' | 'opened'>('idle');
+  const [submissionState, setSubmissionState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [submissionMessage, setSubmissionMessage] = useState('');
   const [copied, setCopied] = useState(false);
   const [copiedMessage, setCopiedMessage] = useState(false);
 
@@ -92,8 +94,10 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText, onNotify }) => {
     if (fieldErrors[field]) {
       setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
     }
-    if (draftState !== 'idle') {
-      setDraftState('idle');
+    if (draftState !== 'idle') setDraftState('idle');
+    if (submissionState !== 'idle') {
+      setSubmissionState('idle');
+      setSubmissionMessage('');
     }
   };
 
@@ -142,18 +146,62 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText, onNotify }) => {
     setDraftState('opened');
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submissionState === 'sending') return;
+
     const errors = validate();
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
+      setSubmissionState('idle');
       setDraftState('idle');
       return;
     }
 
     setFieldErrors({});
-    setDraftState('ready');
-    onNotify('Your message draft is ready to open in Gmail.');
+    setDraftState('idle');
+    setSubmissionState('sending');
+    setSubmissionMessage('Sending your message securely…');
+
+    try {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 20000);
+      let response: Response;
+      try {
+        response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: formData.name.trim(),
+            email: formData.email.trim(),
+            subject: formData.subject.trim(),
+            message: formData.message.trim(),
+          }),
+          signal: controller.signal,
+        });
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || 'The email service could not accept your message.');
+      }
+
+      setSubmissionState('sent');
+      setSubmissionMessage('Message sent successfully! Your email has been delivered to Yash’s inbox.');
+      setFormData({ name: '', email: '', subject: '', message: '' });
+      onNotify('Message sent successfully.');
+    } catch (error) {
+      setSubmissionState('error');
+      setSubmissionMessage(
+        error instanceof DOMException && error.name === 'AbortError'
+          ? 'The request timed out. Your message was not confirmed as sent. Please use the Gmail draft backup below.'
+          : error instanceof Error
+            ? error.message
+            : 'Unable to send your message. Please use the Gmail draft backup below.'
+      );
+    }
   };
 
   const channels = [
@@ -298,7 +346,7 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText, onNotify }) => {
                     Send a message
                   </h3>
                   <p className="text-xs sm:text-sm text-[#8893A5]">
-                    Opens directly in Gmail with your details prefilled for{' '}
+                    Sends your message securely to{' '}
                     <span className="font-mono text-[#B4BCC8]">
                       {CONTACT_CONFIG.recipientEmail}
                     </span>
@@ -306,48 +354,24 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText, onNotify }) => {
                   </p>
                 </div>
 
-                {/* Honest Gmail draft notice */}
-                {draftState !== 'idle' && (
+                {submissionState !== 'idle' && (
                   <div
-                    id="contact-gmail-draft-notice"
+                    id="contact-submission-status"
                     role="status"
                     aria-live="polite"
-                    className="p-4 rounded-lg bg-[#0B0D11]/85 border border-[#E5A93B]/35 text-[#E2E6ED] space-y-3 text-xs leading-relaxed"
+                    className={`p-4 rounded-lg border text-xs leading-relaxed ${
+                      submissionState === 'sent'
+                        ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-200'
+                        : submissionState === 'error'
+                          ? 'bg-rose-950/30 border-rose-500/30 text-rose-200'
+                          : 'bg-[#0B0D11]/85 border-[#E5A93B]/35 text-[#E2E6ED]'
+                    }`}
                   >
-                    <div className="flex items-start gap-2.5">
-                      <Info className="w-4 h-4 text-[#E5A93B] shrink-0 mt-0.5" />
-                      <p>
-                        {draftState === 'opened' ? (
-                          <>
-                            Gmail compose was opened in a new tab with your name, email, subject, and message prefilled.{' '}
-                            <strong className="text-[#F3F5F8] font-semibold">
-                              Review the draft and click Send inside Gmail to deliver it.
-                            </strong>
-                          </>
-                        ) : (
-                          <>
-                            Your message is validated and ready.{' '}
-                            <strong className="text-[#F3F5F8] font-semibold">
-                              Click below to open the prefilled draft in Gmail
-                            </strong>{' '}
-                            and hit Send to deliver it.
-                          </>
-                        )}
+                    {submissionMessage}
+                    {submissionState === 'error' && (
+                      <p className="mt-2 text-[#F3F5F8]">
+                        Backup: use <a className="underline font-semibold" href={gmailComposeUrl} target="_blank" rel="noopener noreferrer">Open Gmail Draft</a> and click Send in Gmail.
                       </p>
-                    </div>
-                    {draftState === 'ready' && (
-                      <div className="pl-6">
-                        <a
-                          href={gmailComposeUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={handleGmailDraftClick}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#E5A93B] hover:bg-[#F0BA52] text-[#0B0D11] text-xs font-semibold transition-colors whitespace-nowrap"
-                        >
-                          <span>Open Gmail Draft</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </a>
-                      </div>
                     )}
                   </div>
                 )}
@@ -476,18 +500,15 @@ export const Contact: React.FC<ContactProps> = ({ onCopyText, onNotify }) => {
 
                 <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
                   <div className="flex flex-wrap items-center gap-3">
-                    <a
+                    <button
                       id="contact-submit-email-btn"
-                      href={gmailComposeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={handleValidatedGmailClick}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-[#E5A93B] hover:bg-[#F0BA52] text-[#0B0D11] text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                      type="submit"
+                      disabled={submissionState === 'sending'}
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-[#E5A93B] hover:bg-[#F0BA52] disabled:opacity-60 disabled:cursor-wait text-[#0B0D11] text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
                     >
                       <Mail className="w-4 h-4" />
-                      <span>Send via Gmail</span>
-                      <ArrowUpRight className="w-4 h-4" />
-                    </a>
+                      <span>{submissionState === 'sending' ? 'Sending…' : 'Send Message'}</span>
+                    </button>
 
                     <a
                       id="contact-inline-mailto-link"
