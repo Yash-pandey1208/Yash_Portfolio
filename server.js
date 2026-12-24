@@ -1,11 +1,15 @@
 import 'dotenv/config';
 import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const app = express();
 const PORT = Number(process.env.PORT || 10000);
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const CONTACT_TO_EMAIL = process.env.CONTACT_TO_EMAIL || 'yashpandey2211@gmail.com';
 const FRONTEND_URL = process.env.FRONTEND_URL || '';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DIST_DIR = path.join(__dirname, 'dist');
 
 app.use(express.json({ limit: '20kb' }));
 
@@ -21,7 +25,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.get('/health', (_req, res) => res.json({ ok: true, service: 'portfolio-contact-api' }));
+app.get('/health', (_req, res) => res.json({ ok: true, service: 'portfolio-contact-api-and-site' }));
 
 app.post('/api/contact', async (req, res) => {
   if (!RESEND_API_KEY) {
@@ -34,7 +38,7 @@ app.post('/api/contact', async (req, res) => {
   const cleanEmail = typeof email === 'string' ? email.trim() : '';
   const cleanSubject = typeof subject === 'string' ? subject.trim() : '';
   const cleanMessage = typeof message === 'string' ? message.trim() : '';
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/;
 
   if (cleanName.length < 2 || cleanName.length > 100 ||
       !emailPattern.test(cleanEmail) || cleanEmail.length > 254 ||
@@ -55,7 +59,7 @@ app.post('/api/contact', async (req, res) => {
         to: [CONTACT_TO_EMAIL],
         reply_to: cleanEmail,
         subject: `Portfolio contact: ${cleanSubject}`,
-        text: `Name: ${cleanName}\nEmail: ${cleanEmail}\nSubject: ${cleanSubject}\n\nMessage:\n${cleanMessage}`,
+        text: `Name: ${cleanName}\\nEmail: ${cleanEmail}\\nSubject: ${cleanSubject}\\n\\nMessage:\\n${cleanMessage}`,
       }),
     });
 
@@ -71,4 +75,12 @@ app.post('/api/contact', async (req, res) => {
   }
 });
 
-app.listen(PORT, '0.0.0.0', () => console.log(`Portfolio contact API listening on port ${PORT}`));
+// Serve the Vite-built portfolio from the same Render Web Service.
+app.use(express.static(DIST_DIR, { index: false, maxAge: '1h' }));
+app.get('*', (_req, res) => {
+  res.sendFile(path.join(DIST_DIR, 'index.html'), (error) => {
+    if (error) res.status(503).send('Portfolio build not found. Set Render Build Command to: npm install && npm run build');
+  });
+});
+
+app.listen(PORT, '0.0.0.0', () => console.log(`Portfolio site and contact API listening on port ${PORT}`));
